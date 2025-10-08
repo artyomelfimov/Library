@@ -1,5 +1,6 @@
 ﻿using CQRS.Domain.Creators;
 using CQRS.Eventing;
+using CQRS.Eventing.Sourcing.Snapshotting;
 
 namespace CQRS.Domain;
 
@@ -9,7 +10,7 @@ public interface ISnapshotRepository
       Type aggregateRootType,
       Snapshot snapshot,
       CommittedEventStream committedEventStream,
-      out AggregateRootCreationStrategy aggregateRoot);
+      out AggregateRoot aggregateRoot);
 
-    Snapshot TryTakeSnapshot(AggregateRootCreationStrategy aggregateRoot);
+    Snapshot TryTakeSnapshot(AggregateRoot aggregateRoot);
 }

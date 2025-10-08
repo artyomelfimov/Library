@@ -1,5 +1,7 @@
 ﻿using CQRS.Domain.Creators;
 using CQRS.Eventing;
+using CQRS.Eventing.Sourcing.Snapshotting;
+using CQRS.Eventing.Storages;
 
 namespace CQRS.Domain;
 
@@ -15,9 +17,9 @@ public class DomainRepository<TAggregateRoot> :
       ISnapshotStore snapshotStore,
       ISnapshotRepository snapshotRepository)
     {
-        this.EventStore = eventStore;
-        this.SnapshotStore = snapshotStore;
-        this._snapshotRepository = snapshotRepository;
+        EventStore = eventStore;
+        SnapshotStore = snapshotStore;
+        _snapshotRepository = snapshotRepository;
     }
 
     public IEventStore EventStore { get; }

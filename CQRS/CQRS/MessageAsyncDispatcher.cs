@@ -1,5 +1,6 @@
 ﻿using CQRS.Commands;
 using CQRS.Eventing;
+using CQRS.Query;
 
 #nullable disable
 namespace CQRS.CQRS;

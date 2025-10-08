@@ -1,5 +1,6 @@
 ﻿using CQRS.Commands;
 using CQRS.Eventing;
+using CQRS.Query;
 
 #nullable disable
 namespace CQRS.CQRS;
@@ -95,7 +96,7 @@ public class MessageDispatcher : ICommandDispatcher, IQueryDispatcher, IEventDis
                 handlerExceptionList.Add(new EventHandlerException((IEvent)@event, eventHandler.GetType(), ex));
             }
         }
-        if (handlerExceptionList.Any())
+        if (handlerExceptionList.Count != 0)
             throw new EventHandlingException((IEvent)@event, (IReadOnlyCollection<EventHandlerException>)handlerExceptionList);
     }
 }

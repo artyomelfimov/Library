@@ -1,6 +1,8 @@
 ﻿using CQRS.Domain.Creators;
 using CQRS.Eventing;
+using CQRS.Eventing.Sourcing.Snapshotting;
 
+#nullable disable
 namespace CQRS.Domain;
 
 public class SnapshotRepository : ISnapshotRepository
@@ -18,7 +20,7 @@ public class SnapshotRepository : ISnapshotRepository
         return !source.Any() || source.Count() > 1 ? null : source.Single();
     }
 
-    public bool TryTakeSnapshot(AggregateRootCreationStrategy aggregateRoot, out Snapshot snapshot)
+    public bool TryTakeSnapshot(AggregateRoot aggregateRoot, out Snapshot snapshot)
     {
         snapshot = (Snapshot)null;
         var snapshotInterfaceType = GetSnapshotInterfaceType(aggregateRoot.GetType());
@@ -33,7 +35,7 @@ public class SnapshotRepository : ISnapshotRepository
       Type aggregateRootType,
       Snapshot snapshot,
       CommittedEventStream committedEventStream,
-      out AggregateRootCreationStrategy aggregateRoot)
+      out AggregateRoot aggregateRoot)
     {
         aggregateRoot = null;
         if (snapshot == null)
@@ -53,8 +55,7 @@ public class SnapshotRepository : ISnapshotRepository
 
     public Snapshot TryTakeSnapshot(AggregateRootCreationStrategy aggregateRoot)
     {
-        Snapshot snapshot;
-        TryTakeSnapshot(aggregateRoot, out snapshot);
+        TryTakeSnapshot(aggregateRoot, out var snapshot);
         return snapshot;
     }
 }

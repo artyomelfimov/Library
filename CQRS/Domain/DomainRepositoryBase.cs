@@ -1,6 +1,8 @@
 ﻿using CQRS.Domain.Creators;
 using CQRS.Eventing;
+using CQRS.Eventing.Sourcing.Snapshotting;
 
+#nullable disable
 namespace CQRS.Domain;
 
 public class DomainRepositoryBase
