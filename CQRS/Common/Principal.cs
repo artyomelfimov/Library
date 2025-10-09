@@ -1,4 +1,5 @@
-﻿namespace CQRS.Common;
+﻿#nullable disable
+namespace CQRS.Common;
 
 [Serializable]
 public class Principal

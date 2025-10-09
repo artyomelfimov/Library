@@ -1,7 +1,5 @@
-﻿using CQRS.Domain;
-using CQRS.Domain.UnitOfWork;
-using CQRS.Eventing;
-using System;
+﻿using CQRS.Eventing;
+using Domain;
 
 #nullable disable
 namespace CQRS.Domain.UnitOfWork;
@@ -12,10 +10,10 @@ public abstract class UnitOfWorkBase : IUnitOfWork, IDisposable
 
     protected UnitOfWorkBase(Guid commandId)
     {
-        this.CommandId = commandId;
-        this._eventAppliedCallback = new Action<AggregateRoot, UncommittedEvent>(this.AggregateRootEventAppliedHandler);
-        this.IsDisposed = false;
-        this.InitializeAppliedEventHandler();
+        CommandId = commandId;
+        _eventAppliedCallback = new Action<AggregateRoot, UncommittedEvent>(AggregateRootEventAppliedHandler);
+        IsDisposed = false;
+        InitializeAppliedEventHandler();
     }
 
     ~UnitOfWorkBase() => this.Dispose(false);
@@ -39,20 +37,20 @@ public abstract class UnitOfWorkBase : IUnitOfWork, IDisposable
             this.DestroyAppliedEventHandler();
             UnitOfWorkContext.Unbind();
         }
-        this.IsDisposed = true;
+        IsDisposed = true;
     }
 
     public void Dispose()
     {
-        this.Dispose(true);
-        GC.SuppressFinalize((object)this);
+        Dispose(true);
+        GC.SuppressFinalize(this);
     }
 
     public void Rollback() => throw new NotImplementedException();
 
     private void DestroyAppliedEventHandler()
     {
-        DomainRepositoryBase.UnregisterThreadStaticEventAppliedCallback(this._eventAppliedCallback);
+        DomainRepositoryBase.UnregisterThreadStaticEventAppliedCallback(_eventAppliedCallback);
     }
 
     private void InitializeAppliedEventHandler()

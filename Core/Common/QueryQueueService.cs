@@ -96,7 +96,7 @@ public sealed class QueryQueueService : IDisposable
             result = await task;
             task = null;
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException)
         {
             result = false;
         }
@@ -243,7 +243,7 @@ public sealed class QueryQueueService : IDisposable
                 _tempCancellationTokenSource.Cancel();
                 _tempCancellationTokenSource?.Dispose();
             }
-            catch (ObjectDisposedException ex)
+            catch (ObjectDisposedException)
             {
             }
             finally
@@ -353,7 +353,7 @@ public sealed class QueryQueueService : IDisposable
                     CancellationTokenSource.Cancel();
                     CancellationTokenSource.Dispose();
                 }
-                catch (ObjectDisposedException ex)
+                catch (ObjectDisposedException)
                 {
                 }
                 finally

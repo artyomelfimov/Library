@@ -1,10 +1,7 @@
-﻿using CQRS.Domain;
-using CQRS.Domain.UnitOfWork;
-using CQRS.Eventing.Bus;
+﻿using CQRS.Eventing.Bus;
 using CQRS.Eventing.Sourcing.Snapshotting;
 using CQRS.Eventing.Storages;
 using Domain;
-using System;
 
 #nullable disable
 namespace CQRS.Domain.UnitOfWork;
@@ -22,10 +19,10 @@ public class UnitOfWorkFactory : IUnitOfWorkFactory
       ISnapshotStore snapshotStore,
       ISnapshottingPolicy snapshottingPolicy)
     {
-        this._snapshottingPolicy = snapshottingPolicy;
-        this._snapshotStore = snapshotStore;
-        this._eventBus = eventBus;
-        this._eventStore = eventStore;
+        _snapshottingPolicy = snapshottingPolicy;
+        _snapshotStore = snapshotStore;
+        _eventBus = eventBus;
+        _eventStore = eventStore;
     }
 
     public IDomainRepository<TAggregateRoot> CreateRepository<TAggregateRoot>() where TAggregateRoot : AggregateRoot
@@ -38,7 +35,7 @@ public class UnitOfWorkFactory : IUnitOfWorkFactory
         if (UnitOfWorkContext.Current != null)
             throw new InvalidOperationException("There is already a unit of work created for this context.");
         SnapshotRepository snapshotRepository = new SnapshotRepository();
-        CQRS.Domain.UnitOfWork.UnitOfWork unitOfWork = new Northis.CQRS.Domain.UnitOfWork.UnitOfWork(commandId, (ISnapshotRepository)snapshotRepository, this._eventBus, this._snapshotStore, this._eventStore, this._snapshottingPolicy);
+        Domain.UnitOfWork.UnitOfWork unitOfWork = new Domain.UnitOfWork.UnitOfWork(commandId, (ISnapshotRepository)snapshotRepository, this._eventBus, this._snapshotStore, this._eventStore, this._snapshottingPolicy);
         UnitOfWorkContext.Bind((IUnitOfWork)unitOfWork);
         return (IUnitOfWork)unitOfWork;
     }

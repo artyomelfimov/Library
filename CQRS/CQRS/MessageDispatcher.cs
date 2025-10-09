@@ -1,5 +1,6 @@
 ﻿using CQRS.Commands;
 using CQRS.Eventing;
+using CQRS.Exceptions;
 using CQRS.Query;
 
 #nullable disable
@@ -53,7 +54,7 @@ public class MessageDispatcher : ICommandDispatcher, IQueryDispatcher, IEventDis
         {
             return _queryHandlerFactory.Create<TQuery, TResult>().Execute(query);
         }
-        catch (UnregisteredQueryHandlerException ex)
+        catch (UnregisteredQueryHandlerException)
         {
             throw;
         }
@@ -70,7 +71,7 @@ public class MessageDispatcher : ICommandDispatcher, IQueryDispatcher, IEventDis
         {
             _commandHandlerFactory.Create<T>().Execute(command);
         }
-        catch (UnregisteredCommandHandlerException ex)
+        catch (UnregisteredCommandHandlerException)
         {
             throw;
         }

@@ -39,7 +39,7 @@ public class AsyncRepeater
                     await Operation(token);
                     _ewhExit.Set();
                 }
-                catch (OperationCanceledException ex)
+                catch (OperationCanceledException)
                 {
                     throw;
                 }
@@ -49,7 +49,7 @@ public class AsyncRepeater
                 }
             }
             while (!_ewhExit.WaitOne(_interval));
-            token = new CancellationToken();
+            _ = new CancellationToken();
         }
         finally
         {

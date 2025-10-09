@@ -1,5 +1,6 @@
 ﻿using Core.Properties;
 
+#nullable disable
 namespace Core.Exceptions;
 
 public sealed class AuthorizationException : Exception
@@ -17,7 +18,7 @@ public sealed class AuthorizationException : Exception
         ResourceName = resourceName;
     }
 
-    public AuthorizationException(Exception? innerException = null)
+    public AuthorizationException(Exception innerException = null)
       : base(Resources.StrErrorUserDoesntHaveAccess, innerException)
     {
     }

@@ -1,11 +1,8 @@
-﻿using CQRS.Domain;
-using CQRS.Eventing;
+﻿using CQRS.Eventing;
 using CQRS.Eventing.Bus;
 using CQRS.Eventing.Sourcing.Snapshotting;
 using CQRS.Eventing.Storages;
-using System;
-using System.Collections.Generic;
-using System.Threading;
+
 
 #nullable disable
 namespace CQRS.Domain.UnitOfWork;
@@ -29,51 +26,51 @@ public class UnitOfWork : UnitOfWorkBase
       ISnapshottingPolicy snapshottingPolicy)
       : base(commandId)
     {
-        this._repository = snapshotRepository;
-        this._snapshottingPolicy = snapshottingPolicy;
-        this._eventBus = eventBus;
-        this._snapshotStore = snapshotStore;
-        this._eventStore = eventStore;
-        this._eventStream = new UncommittedEventStream(commandId);
-        this._dirtyInstances = new Queue<AggregateRoot>();
+        _repository = snapshotRepository;
+        _snapshottingPolicy = snapshottingPolicy;
+        _eventBus = eventBus;
+        _snapshotStore = snapshotStore;
+        _eventStore = eventStore;
+        _eventStream = new UncommittedEventStream(commandId);
+        _dirtyInstances = new Queue<AggregateRoot>();
     }
 
     public override void Commit()
     {
-        this._eventStore.Store(this._eventStream);
-        this._eventBus.Publish((IEnumerable<ISourcedPublishableEvent>)this._eventStream);
-        this.CreateSnapshots();
+        _eventStore.Store(_eventStream);
+        _eventBus.Publish((IEnumerable<ISourcedPublishableEvent>)_eventStream);
+        CreateSnapshots();
     }
 
-    public override string ToString() => $"{this.CommandId}@{Thread.CurrentThread.ManagedThreadId}";
+    public override string ToString() => $"{CommandId}@{Environment.CurrentManagedThreadId}";
 
     protected override void AggregateRootEventAppliedHandler(
       AggregateRoot aggregateRoot,
       UncommittedEvent evnt)
     {
-        this.RegisterDirtyInstance(aggregateRoot);
-        this._eventStream.Append(evnt);
+        RegisterDirtyInstance(aggregateRoot);
+        _eventStream.Append(evnt);
     }
 
     private void CreateSnapshots()
     {
-        foreach (AggregateRoot dirtyInstance in this._dirtyInstances)
-            this.TryCreateCreateSnapshot(dirtyInstance);
+        foreach (AggregateRoot dirtyInstance in _dirtyInstances)
+            TryCreateCreateSnapshot(dirtyInstance);
     }
 
     private void RegisterDirtyInstance(AggregateRoot dirtyInstance)
     {
-        if (this._dirtyInstances.Contains(dirtyInstance))
+        if (_dirtyInstances.Contains(dirtyInstance))
             return;
-        this._dirtyInstances.Enqueue(dirtyInstance);
+        _dirtyInstances.Enqueue(dirtyInstance);
     }
 
     private void TryCreateCreateSnapshot(AggregateRoot savedInstance)
     {
-        if (!this._snapshottingPolicy.ShouldCreateSnapshot(savedInstance))
+        if (!_snapshottingPolicy.ShouldCreateSnapshot(savedInstance))
             return;
-        Snapshot snapshot = this._repository.TryTakeSnapshot(savedInstance);
+        Snapshot snapshot = _repository.TryTakeSnapshot(savedInstance);
         if (snapshot != null)
-            this._snapshotStore.SaveSnapshot(snapshot);
+            _snapshotStore.SaveSnapshot(snapshot);
     }
 }
