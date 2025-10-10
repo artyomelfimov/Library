@@ -1,6 +1,6 @@
-﻿#nullable disable
-using Domain;
+﻿using Domain;
 
+#nullable disable
 namespace CQRS.Domain.UnitOfWork;
 
 public interface IUnitOfWorkFactory

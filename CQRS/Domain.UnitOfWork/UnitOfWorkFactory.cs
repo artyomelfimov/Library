@@ -35,7 +35,7 @@ public class UnitOfWorkFactory : IUnitOfWorkFactory
         if (UnitOfWorkContext.Current != null)
             throw new InvalidOperationException("There is already a unit of work created for this context.");
         SnapshotRepository snapshotRepository = new SnapshotRepository();
-        Domain.UnitOfWork.UnitOfWork unitOfWork = new Domain.UnitOfWork.UnitOfWork(commandId, (ISnapshotRepository)snapshotRepository, this._eventBus, this._snapshotStore, this._eventStore, this._snapshottingPolicy);
+        Domain.UnitOfWork.UnitOfWork unitOfWork = new Domain.UnitOfWork.UnitOfWork(commandId, (ISnapshotRepository)snapshotRepository, _eventBus, _snapshotStore, _eventStore, _snapshottingPolicy);
         UnitOfWorkContext.Bind((IUnitOfWork)unitOfWork);
         return (IUnitOfWork)unitOfWork;
     }

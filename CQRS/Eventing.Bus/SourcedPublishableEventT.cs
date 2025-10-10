@@ -11,5 +11,5 @@ public class SourcedPublishableEvent<TEvent>(ISourcedPublishableEvent @event) :
   IEvent,
   IMessage
 {
-    public TEvent Payload => (TEvent)base.Payload;
+    public new TEvent Payload => (TEvent)base.Payload;
 }

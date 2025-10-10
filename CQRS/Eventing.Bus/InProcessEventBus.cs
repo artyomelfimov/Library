@@ -1,4 +1,9 @@
-﻿namespace CQRS.Eventing.Bus;
+﻿using System.Transactions;
+using System.Reflection;
+using CQRS.Properties;
+
+#nullable disable
+namespace CQRS.Eventing.Bus;
 
 public class InProcessEventBus : IEventBus<IEvent>
 {

@@ -16,17 +16,17 @@ public class SnapshotRepository : ISnapshotRepository
 
     public Type GetSnapshotInterfaceType(Type aggregateType)
     {
-        var source = aggregateType.GetInterfaces().Where((Func<Type, bool>)(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ISnapshotable<>)));
-        return !source.Any() || source.Count() > 1 ? null : source.Single();
+        IEnumerable<Type> source = ((IEnumerable<Type>)aggregateType.GetInterfaces()).Where<Type>((Func<Type, bool>)(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ISnapshotable<>)));
+        return !source.Any<Type>() || source.Count<Type>() > 1 ? (Type)null : source.Single<Type>();
     }
 
     public bool TryTakeSnapshot(AggregateRoot aggregateRoot, out Snapshot snapshot)
     {
         snapshot = (Snapshot)null;
-        var snapshotInterfaceType = GetSnapshotInterfaceType(aggregateRoot.GetType());
-        if (!(snapshotInterfaceType != null))
+        Type snapshotInterfaceType = GetSnapshotInterfaceType(aggregateRoot.GetType());
+        if (!(snapshotInterfaceType != (Type)null))
             return false;
-        var payload = snapshotInterfaceType.GetMethod("CreateSnapshot").Invoke(aggregateRoot, new object[0]);
+        object payload = snapshotInterfaceType.GetMethod("CreateSnapshot").Invoke((object)aggregateRoot, []);
         snapshot = new Snapshot(aggregateRoot.EventSourceId, aggregateRoot.Version, payload);
         return true;
     }
@@ -37,23 +37,23 @@ public class SnapshotRepository : ISnapshotRepository
       CommittedEventStream committedEventStream,
       out AggregateRoot aggregateRoot)
     {
-        aggregateRoot = null;
+        aggregateRoot = (AggregateRoot)null;
         if (snapshot == null)
             return false;
         aggregateRoot = _aggregateRootCreator.CreateAggregateRoot(aggregateRootType);
-        var snapshotInterfaceType = GetSnapshotInterfaceType(aggregateRoot.GetType());
-        if (snapshotInterfaceType == null)
+        Type snapshotInterfaceType = GetSnapshotInterfaceType(aggregateRoot.GetType());
+        if (snapshotInterfaceType == (Type)null)
             return false;
         aggregateRoot.InitializeFromSnapshot(snapshot);
-        snapshotInterfaceType.GetMethod("RestoreFromSnapshot").Invoke(aggregateRoot, new object[1]
-        {
+        snapshotInterfaceType.GetMethod("RestoreFromSnapshot").Invoke((object)aggregateRoot,
+        [
       snapshot.Payload
-        });
+        ]);
         aggregateRoot.InitializeFromHistory(committedEventStream);
         return true;
     }
 
-    public Snapshot TryTakeSnapshot(AggregateRootCreationStrategy aggregateRoot)
+    public Snapshot TryTakeSnapshot(AggregateRoot aggregateRoot)
     {
         TryTakeSnapshot(aggregateRoot, out var snapshot);
         return snapshot;

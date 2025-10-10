@@ -1,5 +1,6 @@
 ﻿#nullable disable
 using CQRS.Commands;
+using CQRS.Properties;
 
 namespace CQRS.Exceptions;
 
@@ -9,7 +10,7 @@ public class CommandHandlerException : Exception
     public CommandHandlerException(string message, ICommand command, Exception innerException)
       : base(message, innerException)
     {
-        this.Command = command;
+        Command = command;
     }
 
     public CommandHandlerException(string message, ICommand command)

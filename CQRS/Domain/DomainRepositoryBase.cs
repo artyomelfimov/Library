@@ -7,7 +7,7 @@ namespace CQRS.Domain;
 
 public class DomainRepositoryBase
 {
-    private static readonly ThreadLocal<List<Action<AggregateRootCreationStrategy, UncommittedEvent>>> EventAppliedCallbacks = new ThreadLocal<List<Action<AggregateRootCreationStrategy, UncommittedEvent>>>((Func<List<Action<AggregateRootCreationStrategy, UncommittedEvent>>>)(() => new List<Action<AggregateRootCreationStrategy, UncommittedEvent>>()));
+    private static readonly ThreadLocal<List<Action<AggregateRoot, UncommittedEvent>>> EventAppliedCallbacks = new((Func<List<Action<AggregateRoot, UncommittedEvent>>>)(() => new List<Action<AggregateRoot, UncommittedEvent>>()));
     private readonly IAggregateRootCreationStrategy _aggregateRootCreator;
 
     public DomainRepositoryBase()
@@ -18,42 +18,42 @@ public class DomainRepositoryBase
     public void ApplyEvent<TAggregateRoot>(
       TAggregateRoot aggregateRoot,
       UncommittedEvent appliedEvent)
-      where TAggregateRoot : AggregateRootCreationStrategy
+      where TAggregateRoot : AggregateRoot
     {
-        foreach (Action<AggregateRootCreationStrategy, UncommittedEvent> action in DomainRepositoryBase.EventAppliedCallbacks.Value)
-            action((AggregateRootCreationStrategy)aggregateRoot, appliedEvent);
+        foreach (Action<AggregateRoot, UncommittedEvent> action in DomainRepositoryBase.EventAppliedCallbacks.Value)
+            action((AggregateRoot)aggregateRoot, appliedEvent);
     }
 
-    public AggregateRootCreationStrategy Load(
+    public AggregateRoot Load(
       Type aggreateRootType,
       Snapshot snapshot,
       CommittedEventStream eventStream,
       ISnapshotRepository snapshotRepository)
     {
-        AggregateRootCreationStrategy aggregateRoot;
+        AggregateRoot aggregateRoot;
         if (!snapshotRepository.TryLoadFromSnapshot(aggreateRootType, snapshot, eventStream, out aggregateRoot))
             aggregateRoot = GetByIdFromScratch(aggreateRootType, eventStream);
         return aggregateRoot;
     }
 
     public static void RegisterThreadStaticEventAppliedCallback(
-      Action<AggregateRootCreationStrategy, UncommittedEvent> callback)
+      Action<AggregateRoot, UncommittedEvent> callback)
     {
         DomainRepositoryBase.EventAppliedCallbacks.Value.Add(callback);
     }
 
     public static void UnregisterThreadStaticEventAppliedCallback(
-      Action<AggregateRootCreationStrategy, UncommittedEvent> callback)
+      Action<AggregateRoot, UncommittedEvent> callback)
     {
         DomainRepositoryBase.EventAppliedCallbacks.Value.Remove(callback);
     }
 
-    protected AggregateRootCreationStrategy GetByIdFromScratch(
+    protected AggregateRoot GetByIdFromScratch(
       Type aggregateRootType,
       CommittedEventStream committedEventStream)
     {
-        AggregateRootCreationStrategy byIdFromScratch = (AggregateRootCreationStrategy)null;
-        if (committedEventStream.Any())
+        AggregateRoot byIdFromScratch = (AggregateRoot)null;
+        if (!committedEventStream.IsEmpty)
         {
             byIdFromScratch = _aggregateRootCreator.CreateAggregateRoot(aggregateRootType);
             byIdFromScratch.InitializeFromHistory(committedEventStream);

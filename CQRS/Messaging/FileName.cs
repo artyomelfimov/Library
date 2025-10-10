@@ -1,7 +1,8 @@
-﻿using CQRS.Commands;
-using CQRS.Common;
+﻿using CQRS.Common;
+using CQRS.Commands;
 using CQRS.Eventing;
 using CQRS.Properties;
+using Core.Common;
 
 #nullable disable
 namespace CQRS.Messaging;

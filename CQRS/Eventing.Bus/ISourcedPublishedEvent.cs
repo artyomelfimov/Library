@@ -9,5 +9,5 @@ public interface ISourcedPublishedEvent<out TEvent> :
   IEvent,
   IMessage
 {
-    TEvent Payload { get; }
+    new TEvent Payload { get; }
 }

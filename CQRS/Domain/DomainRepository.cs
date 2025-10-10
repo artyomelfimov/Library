@@ -1,14 +1,14 @@
-﻿using CQRS.Domain.Creators;
-using CQRS.Eventing;
+﻿using CQRS.Eventing;
 using CQRS.Eventing.Sourcing.Snapshotting;
 using CQRS.Eventing.Storages;
 
+#nullable disable
 namespace CQRS.Domain;
 
 public class DomainRepository<TAggregateRoot> :
   DomainRepositoryBase,
   IDomainRepository<TAggregateRoot>
-  where TAggregateRoot : AggregateRootCreationStrategy
+  where TAggregateRoot : AggregateRoot
 {
     private readonly ISnapshotRepository _snapshotRepository;
 
@@ -26,7 +26,7 @@ public class DomainRepository<TAggregateRoot> :
 
     public ISnapshotStore SnapshotStore { get; }
 
-    public void Create(TAggregateRoot aggregateRoot) => this.Save(aggregateRoot);
+    public void Create(TAggregateRoot aggregateRoot) => Save(aggregateRoot);
 
     public TAggregateRoot GetById(Guid eventSourceId, long? lastKnownRevision)
     {
@@ -35,7 +35,7 @@ public class DomainRepository<TAggregateRoot> :
 
     public TAggregateRoot GetById(Guid eventSourceId) => GetById(eventSourceId, new long?());
 
-    public AggregateRootCreationStrategy GetById(Type aggregateRootType, Guid eventSourceId, long? lastKnownRevision)
+    public AggregateRoot GetById(Type aggregateRootType, Guid eventSourceId, long? lastKnownRevision)
     {
         long maxVersion = lastKnownRevision ?? long.MaxValue;
         long minVersion = long.MinValue;
@@ -43,7 +43,7 @@ public class DomainRepository<TAggregateRoot> :
         if (snapshot != null)
             minVersion = snapshot.Version + 1L;
         CommittedEventStream eventStream = EventStore.ReadFrom(eventSourceId, minVersion, maxVersion);
-        return Load(aggregateRootType, snapshot, eventStream, _snapshotRepository);
+        return Load(aggregateRootType, snapshot, eventStream, this._snapshotRepository);
     }
 
     public void Save(TAggregateRoot aggregateRoot)

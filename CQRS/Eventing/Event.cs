@@ -1,5 +1,6 @@
 ﻿using CQRS.Common;
 
+#nullable disable
 namespace CQRS.Eventing;
 
 [Serializable]
